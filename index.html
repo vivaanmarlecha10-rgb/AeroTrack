@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroTrack | Premium Flight Radar</title>
+    <meta name="description" content="A modern, premium flight tracking dashboard using OpenSky Network.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header style="text-align: center; padding: 2rem 0; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;">
+            <div class="logo" style="justify-content: center; font-size: 2.5rem; text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);">
+                <i class="fa-solid fa-plane-departure"></i>
+                <h1>AeroTrack</h1>
+            </div>
+            
+            <div class="search-widget glass-panel">
+                <div class="search-row top-row">
+                    <div class="search-box trip-type-box">
+                        <select id="tripTypeInput">
+                            <option value="One Way">One Way</option>
+                            <option value="Round Trip">Round Trip</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+                    </div>
+                    <div class="search-box class-box">
+                        <select id="classInput">
+                            <option value="Economy">Economy</option>
+                            <option value="Premium Economy">Premium Economy</option>
+                            <option value="Business">Business</option>
+                            <option value="First Class">First Class</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+                    </div>
+                </div>
+
+                <div class="search-row main-row">
+                    <div class="search-box location-box">
+                        <i class="fa-solid fa-plane-departure input-icon"></i>
+                        <input type="text" id="depInput" placeholder="Where from? (e.g. JFK)" value="JFK" autocomplete="off">
+                        <div id="depAutocomplete" class="autocomplete-dropdown" style="display: none;"></div>
+                    </div>
+                    <div class="swap-icon">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </div>
+                    <div class="search-box location-box">
+                        <i class="fa-solid fa-plane-arrival input-icon"></i>
+                        <input type="text" id="arrInput" placeholder="Where to? (e.g. LHR)" value="LHR" autocomplete="off">
+                        <div id="arrAutocomplete" class="autocomplete-dropdown" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="search-box date-box">
+                        <i class="fa-regular fa-calendar input-icon"></i>
+                        <input type="date" id="dateInput" value="2026-07-01" title="Departure Date">
+                    </div>
+                    <div class="search-box date-box" id="returnDateContainer" style="display: none;">
+                        <i class="fa-regular fa-calendar-check input-icon"></i>
+                        <input type="date" id="returnDateInput" value="2026-07-15" title="Return Date">
+                    </div>
+
+                    <button id="refreshBtn" class="btn-search" aria-label="Search Flights">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="stats-container glass-panel">
+                <div class="stat-card">
+                    <span class="stat-label">Available Flights</span>
+                    <span class="stat-value" id="activeFlightsCount">--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Last Updated</span>
+                    <span class="stat-value" id="lastUpdatedTime">--:--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">API Status</span>
+                    <span class="stat-value status-indicator" id="apiStatus"><span class="dot"></span>Connecting...</span>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin: 1rem 0 0.5rem 0; gap: 0.75rem; align-items: center; padding-right: 0.5rem;">
+                <span style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-arrow-down-wide-short" style="margin-right: 0.25rem;"></i>Sort By:</span>
+                <select id="sortInput" class="minimal-select" style="font-size: 0.9rem; padding: 0.25rem;">
+                    <option value="price_asc">Cheapest Price</option>
+                    <option value="duration_asc">Fastest Duration</option>
+                    <option value="departure_asc">Earliest Departure</option>
+                    <option value="departure_desc">Latest Departure</option>
+                    <option value="ai_value">Best AI Value</option>
+                </select>
+            </div>
+
+            <div class="flight-board-container">
+                <div class="table-header glass-panel">
+                    <div class="col col-provider">Provider</div>
+                    <div class="col col-airline">Airline</div>
+                    <div class="col col-route">Route</div>
+                    <div class="col col-departure">Departure</div>
+                    <div class="col col-arrival">Arrival</div>
+                    <div class="col col-price">Price</div>
+                    <div class="col col-stops">Stops</div>
+                </div>
+                <div id="flightList" class="flight-list">
+                    <!-- Flight items will be injected here -->
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Fetching airspace data...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="glass-panel">
+            <p>Real-time data by <a href="https://www.google.com/travel/flights" target="_blank">Google Flights</a> via <a href="https://serpapi.com" target="_blank">SerpApi</a> &nbsp;|&nbsp; AI analysis by <a href="https://ai.google.dev" target="_blank">Gemini 3.1 Flash Lite</a></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
